@@ -21,6 +21,7 @@ import com.pedepro.restaurant.RestaurantRepository;
 import com.pedepro.support.AbstractPostgresIT;
 import java.math.BigDecimal;
 import java.time.Instant;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,12 +45,9 @@ class SchemaAndPersistenceIT extends AbstractPostgresIT {
     private OrderRepository orderRepository;
 
     @BeforeEach
-    void cleanDatabase() {
-        orderRepository.deleteAllInBatch();
-        menuItemRepository.deleteAllInBatch();
-        categoryRepository.deleteAllInBatch();
-        userRepository.deleteAllInBatch();
-        restaurantRepository.deleteAllInBatch();
+    @AfterEach
+    void resetDatabase() {
+        cleanDatabase();
     }
 
     @Test
