@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pedepro-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pedepro}
+      POSTGRES_USER: ${POSTGRES_USER:-pedepro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pedepro_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pedepro_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pedepro} -d ${POSTGRES_DB:-pedepro}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pedepro-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-pedepro}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-pedepro}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-pedepro_dev_password}
+      JWT_SECRET: ${JWT_SECRET:-pedepro-local-dev-secret-key-change-me-in-production-32b}
+      JWT_EXPIRATION_HOURS: ${JWT_EXPIRATION_HOURS:-24}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+
+volumes:
+  pedepro_pgdata:
