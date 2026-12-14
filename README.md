@@ -111,3 +111,9 @@ Once running (after Delivery 1 setup):
 ## Intentionally Out of Scope
 
 Real online payments (Pix/credit card gateways), live delivery map tracking, promo coupons, native mobile apps, and microservices. The MVP proves end-to-end commercial value first; payment gateways can be integrated cleanly later if commercialized.
+
+---
+
+## License
+
+All Rights Reserved — see [LICENSE](./LICENSE) for details.
