@@ -1,0 +1,4 @@
+pedepro:
+  jwt:
+    secret: test-only-secret-key-with-at-least-32-bytes-for-hs256
+    expiration-hours: 1
