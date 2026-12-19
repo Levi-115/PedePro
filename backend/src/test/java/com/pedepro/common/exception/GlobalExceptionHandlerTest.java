@@ -73,6 +73,17 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void returnsProblemDetail401WhenUnauthorized() throws Exception {
+        mockMvc.perform(get("/test/unauthorized"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("urn:pedepro:error:unauthorized"))
+                .andExpect(jsonPath("$.title").value("Unauthorized"))
+                .andExpect(jsonPath("$.detail").value("Invalid email or password"))
+                .andExpect(jsonPath("$.timestamp").exists());
+    }
+
+    @Test
     void returnsProblemDetail400WithFieldErrorsWhenValidationFails() throws Exception {
         mockMvc.perform(post("/test/validate")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -114,6 +125,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/test/conflict")
         void conflict() {
             throw new ConflictException("Slug already in use");
+        }
+
+        @GetMapping("/test/unauthorized")
+        void unauthorized() {
+            throw new UnauthorizedException("Invalid email or password");
         }
 
         @PostMapping("/test/validate")
