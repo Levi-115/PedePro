@@ -12,4 +12,6 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
     Optional<Category> findByIdAndRestaurantId(UUID id, UUID restaurantId);
 
     boolean existsByRestaurantIdAndNameIgnoreCase(UUID restaurantId, String name);
+
+    boolean existsByRestaurantIdAndNameIgnoreCaseAndIdNot(UUID restaurantId, String name, UUID id);
 }

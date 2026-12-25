@@ -18,6 +18,10 @@ public interface MenuItemRepository extends JpaRepository<MenuItem, UUID> {
 
     List<MenuItem> findAllByRestaurantIdAndIdInAndDeletedAtIsNull(UUID restaurantId, Collection<UUID> ids);
 
+    boolean existsByRestaurantIdAndCategoryIdAndDeletedAtIsNull(UUID restaurantId, UUID categoryId);
+
+    boolean existsByRestaurantIdAndCategoryId(UUID restaurantId, UUID categoryId);
+
     @Query("""
             SELECT m FROM MenuItem m
             JOIN FETCH m.category c
@@ -26,4 +30,14 @@ public interface MenuItemRepository extends JpaRepository<MenuItem, UUID> {
             ORDER BY c.name ASC, m.name ASC
             """)
     List<MenuItem> findActiveWithCategoryByRestaurantId(@Param("restaurantId") UUID restaurantId);
+
+    @Query("""
+            SELECT m FROM MenuItem m
+            JOIN FETCH m.category c
+            WHERE m.id = :id
+              AND m.restaurant.id = :restaurantId
+              AND m.deletedAt IS NULL
+            """)
+    Optional<MenuItem> findActiveWithCategoryByIdAndRestaurantId(
+            @Param("id") UUID id, @Param("restaurantId") UUID restaurantId);
 }
